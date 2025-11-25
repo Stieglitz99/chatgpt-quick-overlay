@@ -3,9 +3,13 @@ const path = require('path');
 
 let mainWindow;
 let firstShowDone = false;
+let zoomFactor = 1;
 
 const START_URL = 'https://chatgpt.com';
 const SHORTCUT = 'Control+Space';
+const MIN_ZOOM_FACTOR = 0.8;
+const MAX_ZOOM_FACTOR = 1.6;
+const ZOOM_STEP = 0.1;
 
 // Drag handle CSS for frameless window: a slim, translucent top bar.
 const DRAG_CSS = `
@@ -42,9 +46,40 @@ function createWindow() {
   });
 
   mainWindow.loadURL(START_URL);
+  mainWindow.webContents.setZoomFactor(zoomFactor);
+
+  // Enable Ctrl/Cmd + +/-/0 zoom handling without a menu bar.
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+
+    const modifierActive = input.control || input.meta;
+    if (!modifierActive) return;
+
+    const key = input.key;
+    const code = input.code;
+
+    const isZoomIn = key === '+' || key === '=' || code === 'NumpadAdd';
+    const isZoomOut = key === '-' || key === '_' || code === 'NumpadSubtract';
+    const isReset = key === '0' || key === ')' || code === 'Numpad0';
+
+    if (!isZoomIn && !isZoomOut && !isReset) return;
+
+    event.preventDefault();
+
+    if (isZoomIn) {
+      zoomFactor = Math.min(MAX_ZOOM_FACTOR, zoomFactor + ZOOM_STEP);
+    } else if (isZoomOut) {
+      zoomFactor = Math.max(MIN_ZOOM_FACTOR, zoomFactor - ZOOM_STEP);
+    } else if (isReset) {
+      zoomFactor = 1;
+    }
+
+    mainWindow.webContents.setZoomFactor(zoomFactor);
+  });
 
   // Inject a draggable strip so the frameless window can be moved.
   mainWindow.webContents.on('did-finish-load', () => {
+    mainWindow.webContents.setZoomFactor(zoomFactor);
     mainWindow.webContents.insertCSS(DRAG_CSS).catch((err) => {
       console.error('Konnte Drag-CSS nicht injizieren:', err);
     });
