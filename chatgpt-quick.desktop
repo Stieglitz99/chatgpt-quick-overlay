@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ChatGPT Quick Overlay
+Comment=Quick overlay to ChatGPT via Electron
+Exec=/usr/bin/env bash -lc "cd <FULL_PATH_TO_PROJECT> && npm start"
+Terminal=false
+X-GNOME-Autostart-enabled=true
+Categories=Utility;

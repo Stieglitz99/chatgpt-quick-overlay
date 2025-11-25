@@ -1,0 +1,17 @@
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+.DS_Store
+*.log
+
+# Optional editor/project files
+.idea/
+.vscode/
+*.swp
+
+# Electron cache / build artifacts (none by default, but safe to ignore)
+dist/
+out/

@@ -1,0 +1,15 @@
+[Unit]
+Description=ChatGPT Quick Overlay (Electron)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=<FULL_PATH_TO_PROJECT>
+ExecStart=/usr/bin/env bash -lc "npm start"
+Restart=always
+# Uncomment and adjust if DISPLAY is not picked up automatically (X11):
+# Environment=DISPLAY=:0
+# Environment=XAUTHORITY=/home/<USER>/.Xauthority
+
+[Install]
+WantedBy=default.target
